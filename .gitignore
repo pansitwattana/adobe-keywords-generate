@@ -1,0 +1,6 @@
+*.png
+*.jpeg
+node_modules
+.env
+src/system_prompt.txt
+.DS_Store
