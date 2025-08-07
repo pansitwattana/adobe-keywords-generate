@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Photo Metadata Generator</title>
+    <style>
+        body { font-family: sans-serif; }
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        #results-table { border-collapse: collapse; width: 100%; }
+        #results-table th, #results-table td { border: 1px solid #ddd; padding: 8px; }
+        #results-table th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Stock Photo Metadata Generator</h1>
+        <form id="metadata-form">
+            <div>
+                <label for="api-key">Gemini API Key:</label>
+                <input type="password" id="api-key" name="apiKey" required>
+            </div>
+            <br>
+            <div>
+                <label for="image-files">Select Images:</label>
+                <input type="file" id="image-files" name="images" multiple required>
+            </div>
+            <br>
+            <button type="submit">Generate Metadata</button>
+        </form>
+        <div id="loader" style="display: none;">Processing...</div>
+        <h2>Results</h2>
+        <table id="results-table">
+            <thead>
+                <tr>
+                    <th>Filename</th>
+                    <th>Title</th>
+                    <th>Keywords</th>
+                    <th>Quality Score</th>
+                </tr>
+            </thead>
+            <tbody id="results-body">
+            </tbody>
+        </table>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
