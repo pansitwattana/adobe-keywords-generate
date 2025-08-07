@@ -129,9 +129,10 @@ async function validateFolderPath(folderPath) {
  * Generates metadata for an image file using Gemini API.
  * @param {string} filename - The image filename.
  * @param {string} imagePath - The full path to the image file.
+ * @param {string} apiKey - The Gemini API key.
  * @returns {Promise<Object>} The generated metadata object.
  */
-async function generateImageMetadata(filename, imagePath) {
+async function generateImageMetadata(filename, imagePath, apiKey) {
   const normalizedFilename = normalizeImageExtension(filename);
   const baseFilename = path.basename(imagePath);
   
@@ -150,7 +151,7 @@ async function generateImageMetadata(filename, imagePath) {
     }
     
     // Build Gemini API endpoint
-    const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${geminiApiKey}`;
+    const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${apiKey}`;
 
     // Build the parts array
     const geminiParts = [
@@ -379,4 +380,32 @@ async function processImages(folderPath) {
 }
 
 // Export the main function and potentially helpers if needed elsewhere
-module.exports = { processImages, normalizeImageExtension };
+async function processUploadedImages(files, apiKey) {
+  logger.info(`Starting processing for ${files.length} uploaded files.`);
+
+  const allMetadata = [];
+  const totalBatches = Math.ceil(files.length / BATCH_SIZE);
+
+  for (let i = 0; i < files.length; i += BATCH_SIZE) {
+    const batch = files.slice(i, i + BATCH_SIZE);
+    const batchNumber = Math.floor(i / BATCH_SIZE) + 1;
+    logger.info(`Processing batch ${batchNumber}/${totalBatches} (Size: ${batch.length})...`);
+
+    const batchPromises = batch.map(file => {
+      // file object from multer has `path` (temp path) and `originalname`
+      return generateImageMetadata(file.originalname, file.path, apiKey);
+    });
+
+    const batchResults = await Promise.all(batchPromises);
+    allMetadata.push(...batchResults.filter(result => result !== null));
+
+    if (i + BATCH_SIZE < files.length && BATCH_DELAY_MS > 0) {
+      logger.info(`Waiting ${BATCH_DELAY_MS}ms before next batch...`);
+      await new Promise(resolve => setTimeout(resolve, BATCH_DELAY_MS));
+    }
+  }
+
+  logger.info(`Processing completed for uploaded files. ${allMetadata.length} files processed.`);
+  return allMetadata;
+}
+module.exports = { processImages, normalizeImageExtension, processUploadedImages };
