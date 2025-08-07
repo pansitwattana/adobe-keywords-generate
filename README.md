@@ -73,13 +73,19 @@ node index.js /path/to/your/images
 Or using npm:
 
 ```bash
-npm start /path/to/your/images
+npm run start -- /path/to/your/images
+```
+
+Add the `--force-ext` flag to force processing of files regardless of extension:
+
+```bash
+npm run start -- /path/to/your/images --force-ext
 ```
 
 ### Example
 
 ```bash
-node index.js ./my-photos
+npm run start -- /Users/geneusdna/JjBot/images/JULY/28JUL/all --force-ext
 ```
 
 This will:
